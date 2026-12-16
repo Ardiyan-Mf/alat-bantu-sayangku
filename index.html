@@ -115,6 +115,7 @@ ol{padding-left:20px;margin:8px 0}
 <div class="row"><button class="btn big" id="baca" disabled>Baca SS</button></div>
 <div class="row"><button class="btn ghost" id="hapusSS" hidden>Buang SS</button></div>
 <div id="status" aria-live="polite"></div>
+<ul id="rekap" class="note" style="padding-left:18px;margin:4px 0"></ul>
 <details id="ocrbox" hidden><summary>Lihat tulisan yang terbaca</summary><pre id="ocrtxt" style="white-space:pre-wrap;font-size:13px"></pre></details>
 </section>
 <section>
@@ -289,17 +290,20 @@ function parseOCR(lines){lines=lines.filter(l=>l.text.trim());const out=[];const
 let worker=null;
 async function getWorker(){if(worker)return worker;if(!window.Tesseract)throw new Error('Butuh internet buat pertama kali.');$('status').textContent='Menyiapkan... (pertama kali agak lama)';worker=await Tesseract.createWorker('ind+eng');await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}
 function prep(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.max(1,Math.min(2.5,1600/img.width));const P=30,w=img.width*k,h=img.height*k;const c=document.createElement('canvas');c.width=w+P*2;c.height=h+P*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.filter='grayscale(1) contrast(1.4)';g.drawImage(img,P,P,w,h);c.toBlob(res,'image/png')};img.onerror=rej;img.src=URL.createObjectURL(file)})}
-$('baca').onclick=async()=>{if(!imgs.length)return;$('baca').disabled=true;let n=0,got=0,ragu=0,all='';
+$('baca').onclick=async()=>{if(!imgs.length)return;$('baca').disabled=true;let n=0,got=0,ragu=0,all='',rek=[];
  try{const w=await getWorker();
   for(const f of imgs){n++;$('status').textContent=`Membaca SS ${n} dari ${imgs.length}...`;
    const {data}=await w.recognize(await prep(f));all+=`--- SS ${n} ---\n${data.text}\n`;
    const lines=(data.lines&&data.lines.length)?data.lines.map(x=>({text:x.text,conf:x.confidence})):data.text.split('\n').map(t=>({text:t,conf:null}));
-   let list=parseOCR(lines).filter(t=>t.arah!='masuk'&&!t.gagal);
-   if(+st.maks>0){if(list.length<+st.maks)ragu+=0;list=list.slice(0,+st.maks)}
-   if(+st.maks>0&&list.length<+st.maks)toast(`SS ${n}: cuma ketemu ${list.length} transaksi. Cek SS-nya.`);
+   const semua=parseOCR(lines);let list=semua.filter(t=>t.arah!='masuk'&&!t.gagal);
+   const nm=semua.filter(t=>t.arah=='masuk').length,ng=semua.filter(t=>t.arah!='masuk'&&t.gagal).length;
+   rek.push(`SS ${n}: ${semua.length} terbaca → ${list.length} keluar`+(nm?`, ${nm} masuk dilewati`:'')+(ng?`, ${ng} gagal dilewati`:''));
+   if(+st.maks>0&&list.length>+st.maks){rek[rek.length-1]+=` (diambil ${+st.maks} teratas)`;list=list.slice(0,+st.maks)}
+
    ragu+=list.filter(t=>t.ragu).length;
    addRows(list.map(t=>({m:t.m,k:t.k,w:t.ragu})));got+=list.length}
   $('ocrtxt').textContent=all;$('ocrbox').hidden=false;
+  $('rekap').innerHTML=rek.map(x=>`<li>${esc(x)}</li>`).join('');
   $('status').textContent=ragu?`${got} transaksi masuk. ${ragu} angka merah, cocokkan sama SS.`:`${got} transaksi masuk. Tetap cocokkan sama SS ya.`;imgs=[];addFiles([])}
  catch(e){$('status').textContent='Gagal baca SS. '+(e&&e.message||'');$('baca').disabled=false}};
 render();
