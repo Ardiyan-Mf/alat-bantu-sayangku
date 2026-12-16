@@ -157,11 +157,12 @@ header>div{position:relative}
 </div>
 <div class="scroll" id="tbl"></div>
 <div class="ket" id="ket" hidden></div>
-<div class="row"><button class="btn" id="salin">Salin</button><button class="btn ghost" id="wa">Kirim ke WA</button></div>
+<div class="row"><button class="btn" id="salin">Salin transfer</button><button class="btn" id="salinT" hidden>Salin tarik</button><button class="btn" id="salinM" hidden>Salin masuk</button></div>
+<div class="row"><button class="btn ghost" id="wa">Kirim ke WA</button></div>
 <div class="row"><button class="btn ghost" id="simpan">Simpan ke riwayat</button><button class="btn ghost" id="undo" hidden>Batalkan hapus</button></div>
 <details><summary>Cara tempel di HP</summary>
 <ol>
-<li>Tekan <b>Salin</b>.</li>
+<li>Tekan <b>Salin transfer</b> (atau Salin tarik / Salin masuk).</li>
 <li>Buka Excel, tekan lama kotak MODAL kosong paling atas.</li>
 <li>Pilih <b>Tempel</b>. Modal dan jual langsung terisi.</li>
 </ol>
@@ -238,7 +239,7 @@ function render(){
   else if(d==0){c.className='cek bad';c.textContent=`Total cocok, tapi ${w} angka merah belum dicek.`}
   else{c.className='cek bad';c.textContent=d>0?`Kurang ${fmt(d)}. Ada transaksi yang belum masuk.`:`Lebih ${fmt(-d)}. Ada yang dobel atau salah.`}}
  else{c.className='cek idle';c.textContent=w?`${w} angka merah perlu dicek sama SS.`:'Isi angka di atas biar ketahuan ada yang kurang atau nggak.'}
- renderKet();
+ renderKet();$('salinT').hidden=!tarik().length;$('salinM').hidden=!(st.masuk||[]).length;$('salin').hidden=!!st.rows.length&&!kirim().length;
  if(!st.rows.length){$('tbl').innerHTML='<div class="empty">Belum ada transaksi.</div>';return}
  $('tbl').innerHTML=`<table><thead><tr><th>#</th><th>${T?'Nominal':'Modal'}</th><th>Admin</th>${T?'':'<th>Jual</th>'}<th></th></tr></thead><tbody>`+
  st.rows.map((r,i)=>r.on?`<tr class="${r.w?'w':''}"><td>${i+1} <span class="tag ${r.t=='tarik'?'tt':''}">${r.t=='tarik'?'Tarik':'Kirim'}</span>${r.k?`<span class="k">${esc(r.k)}</span>`:''}${r.w?`<button class="okbtn" data-ok="${i}">Sudah cek</button>`:''}</td><td><input class="n" inputmode="numeric" data-m="${i}" value="${fmt(r.m)}" aria-label="Modal ${i+1}"></td><td><input class="n" inputmode="numeric" data-a="${i}" value="${fmt(r.a)}" aria-label="Admin ${i+1}" style="width:80px"></td>${T?'':`<td>${fmt(r.m+r.a)}</td>`}<td><button class="x" data-x="${i}" aria-label="Hapus ${i+1}">×</button></td></tr>`:'').join('')+'</tbody></table>';
@@ -270,10 +271,14 @@ $('tbl').addEventListener('click',e=>{const k=e.target.closest('[data-ok]');if(k
  const b=e.target.closest('[data-x]');if(!b)return;last=st.rows.slice();st.rows.splice(+b.dataset.x,1);$('undo').hidden=false;save();render()});
 $('undo').onclick=()=>{if(last){st.rows=last;last=null;$('undo').hidden=true;save();render()}};
 function tsv(rows,j){const T=isTarik(j);return rows.map(r=>r.m+'\t'+(T?r.a:r.m+r.a)).join('\n')}
+const tsvT=rows=>rows.map(r=>r.m+'\t'+r.a).join('\n'),tsvM=rows=>rows.map(r=>r.m).join('\n');
+const kirim=()=>on().filter(r=>r.t!='tarik'),tarik=()=>on().filter(r=>r.t=='tarik');
 function guard(){if(!on().length){toast('Belum ada transaksi.');return false}
  const w=nWarn();if(w){toast(`Cek dulu ${w} angka merah, lalu tekan "Sudah cek".`);return false}return true}
 async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(_){toast('Gagal menyalin.')}a.remove()}}
-$('salin').onclick=()=>{if(!guard())return;copyText(tsv(on()),'Tersalin. Buka Excel, tekan lama kotak MODAL, pilih Tempel.')};
+$('salin').onclick=()=>{if(!guard())return;const k=kirim();if(!k.length){toast('Nggak ada transfer.');return}copyText(tsv(k),`${k.length} transfer tersalin. Tempel di kotak MODAL.`)};
+$('salinT').onclick=()=>{if(!guard())return;copyText(tsvT(tarik()),`${tarik().length} tarik tersalin. Tempel di kotak NOMINAL bagian TARIK.`)};
+$('salinM').onclick=()=>{const m=st.masuk||[];if(!m.length)return;copyText(tsvM(m),`${m.length} uang masuk tersalin. Tempel di kolom yang kamu mau.`)};
 $('wa').onclick=()=>{if(!guard())return;const T=isTarik();const txt=`${st.akun} ${today()}\n`+on().map(r=>`${fmt(r.m)}  ${fmt(T?r.a:r.m+r.a)}`).join('\n');
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
 $('simpan').onclick=()=>{if(!guard())return;const d=today();const o=on();
@@ -283,10 +288,12 @@ $('simpan').onclick=()=>{if(!guard())return;const d=today();const o=on();
 function renderRiw(){const d=$('tgl').value||today();const L=riw[d]||[];
  if(!L.length){$('riw').innerHTML='<div class="empty">Belum ada yang disimpan di tanggal ini.</div>';return}
  $('riw').innerHTML=L.map((x,i)=>{const T=isTarik(x.jenis);const sm=x.rows.reduce((a,r)=>a+r.m,0),sa=x.rows.reduce((a,r)=>a+r.a,0);
-  return `<div class="hari"><h3><span>${esc(x.akun)}</span><span>${esc(x.jam)}</span></h3><div class="sum">${x.rows.length} transaksi · ${T?'Nominal':'Modal'} ${fmt(sm)} · Untung ${fmt(sa)}</div>${(()=>{const ta=x.rows.filter(r=>r.t=='tarik'),ma=x.masuk||[];return (ta.length?`<div class="sum">Tarik: ${ta.length} · Rp ${fmt(ta.reduce((a,r)=>a+r.m,0))}</div>`:'')+(ma.length?`<div class="sum">Masuk: ${ma.length} · Rp ${fmt(ma.reduce((a,r)=>a+r.m,0))}</div>`:'')})()}<div class="sum">${x.rows.map(r=>fmt(r.m)).join(', ')}</div><div class="row"><button class="btn ghost" data-c="${i}">Salin lagi</button><button class="btn ghost" data-e="${i}">Buka lagi</button><button class="btn ghost" data-d="${i}">Hapus</button></div></div>`}).join('')+
+  return `<div class="hari"><h3><span>${esc(x.akun)}</span><span>${esc(x.jam)}</span></h3><div class="sum">${x.rows.length} transaksi · ${T?'Nominal':'Modal'} ${fmt(sm)} · Untung ${fmt(sa)}</div>${(()=>{const ta=x.rows.filter(r=>r.t=='tarik'),ma=x.masuk||[];return (ta.length?`<div class="sum">Tarik: ${ta.length} · Rp ${fmt(ta.reduce((a,r)=>a+r.m,0))}</div>`:'')+(ma.length?`<div class="sum">Masuk: ${ma.length} · Rp ${fmt(ma.reduce((a,r)=>a+r.m,0))}</div>`:'')})()}<div class="sum">${x.rows.map(r=>fmt(r.m)).join(', ')}</div><div class="row"><button class="btn ghost" data-c="${i}">Salin transfer</button>${x.rows.some(r=>r.t=='tarik')?`<button class="btn ghost" data-ct="${i}">Salin tarik</button>`:''}${(x.masuk||[]).length?`<button class="btn ghost" data-cm="${i}">Salin masuk</button>`:''}<button class="btn ghost" data-e="${i}">Buka lagi</button><button class="btn ghost" data-d="${i}">Hapus</button></div></div>`}).join('')+
   `<div class="hari"><b>Total hari ini:</b> ${L.reduce((a,x)=>a+x.rows.length,0)} transaksi, untung ${fmt(L.reduce((a,x)=>a+x.rows.reduce((b,r)=>b+r.a,0),0))}</div>`}
 $('riw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=$('tgl').value||today();const L=riw[d]||[];
- if(b.dataset.c!=null){const x=L[+b.dataset.c];copyText(tsv(x.rows,x.jenis),'Tersalin. Tempel di Excel.')}
+ if(b.dataset.c!=null){const x=L[+b.dataset.c];copyText(tsv(x.rows.filter(r=>r.t!='tarik'),x.jenis),'Transfer tersalin.')}
+ if(b.dataset.ct!=null){const x=L[+b.dataset.ct];copyText(tsvT(x.rows.filter(r=>r.t=='tarik')),'Tarik tersalin.')}
+ if(b.dataset.cm!=null){const x=L[+b.dataset.cm];copyText(tsvM(x.masuk||[]),'Uang masuk tersalin.')}
  if(b.dataset.e!=null){if(st.rows.length){toast('Simpan atau kosongkan dulu yang di halaman Isi.');return}const x=L.splice(+b.dataset.e,1)[0];store.set('icx_riw',riw);
   st.akun=x.akun;st.jenis=x.jenis;st.target=x.target||'';st.rows=x.rows.map(r=>({...r,on:true,w:false,auto:false}));st.masuk=x.masuk||[];$('target').value=st.target;save();renderAkun();render();show('Isi')}
  if(b.dataset.d!=null){if(b.dataset.sure){L.splice(+b.dataset.d,1);if(!L.length)delete riw[d];store.set('icx_riw',riw);renderRiw()}else{b.dataset.sure=1;b.textContent='Yakin hapus?'}}});
