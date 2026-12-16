@@ -159,7 +159,7 @@ header>div{position:relative}
 <div class="ket" id="ket" hidden></div>
 <div class="row"><button class="btn" id="salin">Salin transfer</button><button class="btn" id="salinT" hidden>Salin tarik</button><button class="btn" id="salinM" hidden>Salin masuk</button></div>
 <div class="row"><button class="btn ghost" id="wa">Kirim ke WA</button></div>
-<div class="row"><button class="btn ghost" id="simpan">Simpan ke riwayat</button><button class="btn ghost" id="undo" hidden>Batalkan hapus</button></div>
+<div class="row"><button class="btn ghost" id="simpan">Simpan ke riwayat</button><button class="btn ghost" id="baru">Mulai baru</button><button class="btn ghost" id="undo" hidden>Batalkan hapus</button></div>
 <details><summary>Cara tempel di HP</summary>
 <ol>
 <li>Tekan <b>Salin transfer</b> (atau Salin tarik / Salin masuk).</li>
@@ -269,7 +269,12 @@ $('tbl').addEventListener('change',e=>{const t=e.target,d=t.dataset;
  save();render()});
 $('tbl').addEventListener('click',e=>{const k=e.target.closest('[data-ok]');if(k){st.rows[+k.dataset.ok].w=false;save();render();return}
  const b=e.target.closest('[data-x]');if(!b)return;last=st.rows.slice();st.rows.splice(+b.dataset.x,1);$('undo').hidden=false;save();render()});
-$('undo').onclick=()=>{if(last){st.rows=last;last=null;$('undo').hidden=true;save();render()}};
+let lastM=null,yakin=null;
+$('baru').onclick=()=>{const b=$('baru');if(!st.rows.length&&!(st.masuk||[]).length){toast('Udah kosong.');return}
+ if(!yakin){b.textContent='Yakin hapus semua?';b.style.borderColor='var(--warn)';b.style.color='var(--warn)';toast('Belum disimpan ke riwayat. Tekan lagi kalau tetap mau hapus.');yakin=setTimeout(()=>{yakin=null;b.textContent='Mulai baru';b.style.borderColor=b.style.color=''},4000);return}
+ clearTimeout(yakin);yakin=null;b.textContent='Mulai baru';b.style.borderColor=b.style.color='';
+ last=st.rows.slice();lastM=(st.masuk||[]).slice();st.rows=[];st.masuk=[];st.target='';$('target').value='';$('rekap').innerHTML='';$('status').textContent='';$('undo').hidden=false;save();render();toast('Udah kosong. Siap mulai baru.')};
+$('undo').onclick=()=>{if(last){st.rows=last;if(lastM){st.masuk=lastM;lastM=null}last=null;$('undo').hidden=true;save();render()}};
 function tsv(rows,j){const T=isTarik(j);return rows.map(r=>r.m+'\t'+(T?r.a:r.m+r.a)).join('\n')}
 const tsvT=rows=>rows.map(r=>r.m+'\t'+r.a).join('\n'),tsvM=rows=>rows.map(r=>r.m).join('\n');
 const kirim=()=>on().filter(r=>r.t!='tarik'),tarik=()=>on().filter(r=>r.t=='tarik');
