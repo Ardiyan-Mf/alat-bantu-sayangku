@@ -1,4 +1,4 @@
-const C='abs-v10';
+const C='abs-v11';
 const APP=['./','index.html','manifest.json','icon-192.png','icon-512.png','ocr/tesseract.min.js','ocr/worker.min.js','ocr/tesseract-core-simd-lstm.wasm.js','ocr/tesseract-core-lstm.wasm.js','ocr/lang/ind.traineddata.gz','ocr/lang/eng.traineddata.gz'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(APP)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

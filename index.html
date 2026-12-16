@@ -96,6 +96,12 @@ header>div{position:relative}
 .kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line2)}
 .kr small{grid-column:1/-1;color:var(--mute)}
 .kr.tt b{color:light-dark(#8a6d1f,#e0c470)}.kr.mm b{color:var(--ok)}
+td input.n{width:100%;max-width:110px;min-width:64px}
+td:first-child .x{float:right;margin:-6px -4px 0 4px}
+@media(max-width:520px){th,td{padding:6px 3px}td input.n{padding:5px 4px;font-size:15px}td.k,.k{font-size:12px}}
+.h3row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.h3row h2{margin:0}
+.hapus{min-height:40px;padding:0 12px;border:2px solid var(--warn);background:transparent;color:var(--warn);border-radius:10px;font:700 14px "Instrument Sans",sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -146,7 +152,7 @@ header>div{position:relative}
 </div>
 <div>
 <section>
-<h2 id="judul">3. Cek</h2>
+<div class="h3row"><h2 id="judul">3. Cek</h2><button class="hapus" id="baru">Hapus semua</button></div>
 <label for="target">Angka di atas kotak Excel</label>
 <input id="target" inputmode="numeric" placeholder="contoh 2.429.000">
 <div class="cek idle" id="cek">Isi angka di atas biar ketahuan ada yang kurang atau nggak.</div>
@@ -159,7 +165,7 @@ header>div{position:relative}
 <div class="ket" id="ket" hidden></div>
 <div class="row"><button class="btn" id="salin">Salin transfer</button><button class="btn" id="salinT" hidden>Salin tarik</button><button class="btn" id="salinM" hidden>Salin masuk</button></div>
 <div class="row"><button class="btn ghost" id="wa">Kirim ke WA</button></div>
-<div class="row"><button class="btn ghost" id="simpan">Simpan ke riwayat</button><button class="btn ghost" id="baru">Mulai baru</button><button class="btn ghost" id="undo" hidden>Batalkan hapus</button></div>
+<div class="row"><button class="btn ghost" id="simpan">Simpan ke riwayat</button><button class="btn ghost" id="undo" hidden>Batalkan hapus</button></div>
 <details><summary>Cara tempel di HP</summary>
 <ol>
 <li>Tekan <b>Salin transfer</b> (atau Salin tarik / Salin masuk).</li>
@@ -241,13 +247,13 @@ function render(){
  else{c.className='cek idle';c.textContent=w?`${w} angka merah perlu dicek sama SS.`:'Isi angka di atas biar ketahuan ada yang kurang atau nggak.'}
  renderKet();$('salinT').hidden=!tarik().length;$('salinM').hidden=!(st.masuk||[]).length;$('salin').hidden=!!st.rows.length&&!kirim().length;
  if(!st.rows.length){$('tbl').innerHTML='<div class="empty">Belum ada transaksi.</div>';return}
- $('tbl').innerHTML=`<table><thead><tr><th>#</th><th>${T?'Nominal':'Modal'}</th><th>Admin</th>${T?'':'<th>Jual</th>'}<th></th></tr></thead><tbody>`+
- st.rows.map((r,i)=>r.on?`<tr class="${r.w?'w':''}"><td>${i+1} <span class="tag ${r.t=='tarik'?'tt':''}">${r.t=='tarik'?'Tarik':'Kirim'}</span>${r.k?`<span class="k">${esc(r.k)}</span>`:''}${r.w?`<button class="okbtn" data-ok="${i}">Sudah cek</button>`:''}</td><td><input class="n" inputmode="numeric" data-m="${i}" value="${fmt(r.m)}" aria-label="Modal ${i+1}"></td><td><input class="n" inputmode="numeric" data-a="${i}" value="${fmt(r.a)}" aria-label="Admin ${i+1}" style="width:80px"></td>${T?'':`<td>${fmt(r.m+r.a)}</td>`}<td><button class="x" data-x="${i}" aria-label="Hapus ${i+1}">×</button></td></tr>`:'').join('')+'</tbody></table>';
+ $('tbl').innerHTML=`<table><thead><tr><th>#</th><th>${T?'Nominal':'Modal'}</th><th>Admin</th>${T?'':'<th>Jual</th>'}</tr></thead><tbody>`+
+ st.rows.map((r,i)=>r.on?`<tr class="${r.w?'w':''}"><td><button class="x" data-x="${i}" aria-label="Hapus ${i+1}">×</button>${i+1} <span class="tag ${r.t=='tarik'?'tt':''}">${r.t=='tarik'?'Tarik':'Kirim'}</span>${r.k?`<span class="k">${esc(r.k)}</span>`:''}${r.w?`<button class="okbtn" data-ok="${i}">Sudah cek</button>`:''}</td><td><input class="n" inputmode="numeric" data-m="${i}" value="${fmt(r.m)}" aria-label="Modal ${i+1}"></td><td><input class="n" inputmode="numeric" data-a="${i}" value="${fmt(r.a)}" aria-label="Admin ${i+1}" ></td>${T?'':`<td>${fmt(r.m+r.a)}</td>`}</tr>`:'').join('')+'</tbody></table>';
 }
 function renderKet(){const o=on(),ki=o.filter(r=>r.t!='tarik'),ta=o.filter(r=>r.t=='tarik'),ma=st.masuk||[];
  const S=a=>fmt(a.reduce((x,r)=>x+r.m,0)),L=a=>a.map(r=>fmt(r.m)).join(', ');
  const line=(n,a,c)=>a.length?`<div class="kr ${c}"><b>${n}</b><span>${a.length} trx · Rp ${S(a)}</span><small>${L(a)}</small></div>`:'';
- const h=line('Kirim / bayar',ki,'')+line('Tarik',ta,'tt')+line('Masuk (nggak dihitung modal)',ma,'mm');
+ const h=line('Kirim / bayar',ki,'')+line('Tarik',ta,'tt')+(ma.length?`<div class="kr mm"><b>Masuk</b><span>${ma.length} trx · Rp ${S(ma)} · admin ${fmt(ma.reduce((x,r)=>x+adm('ew',r.m),0))}</span><small>${ma.map(r=>fmt(r.m)+' (+'+fmt(adm('ew',r.m))+')').join(', ')}</small></div>`:'');
  $('ket').hidden=!h;$('ket').innerHTML=h?'<h3>Keterangan</h3>'+h:''}
 function addRows(list){for(const t of list)st.rows.push({t:t.t||'kirim',k:t.k||'',m:t.m,a:adm(st.jenis,t.m),on:t.on!==false,w:!!t.w,auto:true});save();render()}
 function recalc(){st.rows.forEach(r=>{if(r.auto)r.a=adm(st.jenis,r.m)});save();render()}
@@ -271,19 +277,19 @@ $('tbl').addEventListener('click',e=>{const k=e.target.closest('[data-ok]');if(k
  const b=e.target.closest('[data-x]');if(!b)return;last=st.rows.slice();st.rows.splice(+b.dataset.x,1);$('undo').hidden=false;save();render()});
 let lastM=null,yakin=null;
 $('baru').onclick=()=>{const b=$('baru');if(!st.rows.length&&!(st.masuk||[]).length){toast('Udah kosong.');return}
- if(!yakin){b.textContent='Yakin hapus semua?';b.style.borderColor='var(--warn)';b.style.color='var(--warn)';toast('Belum disimpan ke riwayat. Tekan lagi kalau tetap mau hapus.');yakin=setTimeout(()=>{yakin=null;b.textContent='Mulai baru';b.style.borderColor=b.style.color=''},4000);return}
- clearTimeout(yakin);yakin=null;b.textContent='Mulai baru';b.style.borderColor=b.style.color='';
+ if(!yakin){b.textContent='Yakin? Tekan lagi';toast('Belum disimpan ke riwayat. Tekan lagi kalau tetap mau hapus.');yakin=setTimeout(()=>{yakin=null;b.textContent='Hapus semua'},4000);return}
+ clearTimeout(yakin);yakin=null;b.textContent='Hapus semua';
  last=st.rows.slice();lastM=(st.masuk||[]).slice();st.rows=[];st.masuk=[];st.target='';$('target').value='';$('rekap').innerHTML='';$('status').textContent='';$('undo').hidden=false;save();render();toast('Udah kosong. Siap mulai baru.')};
 $('undo').onclick=()=>{if(last){st.rows=last;if(lastM){st.masuk=lastM;lastM=null}last=null;$('undo').hidden=true;save();render()}};
 function tsv(rows,j){const T=isTarik(j);return rows.map(r=>r.m+'\t'+(T?r.a:r.m+r.a)).join('\n')}
-const tsvT=rows=>rows.map(r=>r.m+'\t'+r.a).join('\n'),tsvM=rows=>rows.map(r=>r.m).join('\n');
+const tsvT=rows=>rows.map(r=>r.m+'\t'+r.a).join('\n'),admM=m=>adm('ew',m),tsvM=rows=>rows.map(r=>r.m+'\t'+admM(r.m)).join('\n');
 const kirim=()=>on().filter(r=>r.t!='tarik'),tarik=()=>on().filter(r=>r.t=='tarik');
 function guard(){if(!on().length){toast('Belum ada transaksi.');return false}
  const w=nWarn();if(w){toast(`Cek dulu ${w} angka merah, lalu tekan "Sudah cek".`);return false}return true}
 async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(_){toast('Gagal menyalin.')}a.remove()}}
 $('salin').onclick=()=>{if(!guard())return;const k=kirim();if(!k.length){toast('Nggak ada transfer.');return}copyText(tsv(k),`${k.length} transfer tersalin. Tempel di kotak MODAL.`)};
 $('salinT').onclick=()=>{if(!guard())return;copyText(tsvT(tarik()),`${tarik().length} tarik tersalin. Tempel di kotak NOMINAL bagian TARIK.`)};
-$('salinM').onclick=()=>{const m=st.masuk||[];if(!m.length)return;copyText(tsvM(m),`${m.length} uang masuk tersalin. Tempel di kolom yang kamu mau.`)};
+$('salinM').onclick=()=>{const m=st.masuk||[];if(!m.length)return;copyText(tsvM(m),`${m.length} uang masuk tersalin (nominal + admin).`)};
 $('wa').onclick=()=>{if(!guard())return;const T=isTarik();const txt=`${st.akun} ${today()}\n`+on().map(r=>`${fmt(r.m)}  ${fmt(T?r.a:r.m+r.a)}`).join('\n');
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
 $('simpan').onclick=()=>{if(!guard())return;const d=today();const o=on();
