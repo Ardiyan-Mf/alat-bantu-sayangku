@@ -269,23 +269,26 @@ document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])]
 $('hapusSS').onclick=()=>{imgs=[];addFiles([])};
 const FIX=t=>t.replace(/[Oo]/g,'0').replace(/[lI|]/g,'1').replace(/S(?=\d)/g,'5');
 function toNum(raw){let x=raw.replace(/\s/g,'');x=x.replace(/[.,]\d{2}$/,'');x=x.replace(/[.,]/g,'');const v=parseInt(x,10);return isNaN(v)?0:v}
-function parseOCR(lines){lines=lines.filter(l=>l.text.trim());const out=[];const AM=/rp\.?\s*\d|\d[\d.,]{3,}\s*(DB|CR)\b/i;
+function parseOCR(lines){lines=lines.filter(l=>l.text.trim());const out=[];const AM=/r[pP]\.?\s*\d|\d[\d.,]{3,}\s*(DB|CR)\b/i;
  lines.forEach((L,i)=>{const l=L.text.trim(),low=l.toLowerCase();
-  if(/saldo|limit|poin|points/.test(low)&&!/[-−–+]\s*rp/i.test(l))return;
-  let m=l.match(/([+\-−–~])?\s*rp\.?\s*([0-9OoIl|S.,\s]{3,})/i),dir=null,val=0,raw='';
-  if(m){raw=m[2].trim();val=toNum(FIX(raw));if(m[1])dir=m[1]=='+'?'masuk':'keluar'}
-  else{const b=l.match(/([0-9][0-9.,]{3,})\s*(DB|CR|D|K)\b/);if(b){raw=b[1];val=toNum(b[1]);dir=/^(CR|K)$/.test(b[2])?'masuk':'keluar'}}
+  if(/^saldo|sisa saldo|saldo akhir|total saldo|saldo kamu|limit|poin|points/.test(low)&&!/[-−–+]\s*rp/i.test(l))return;
+  let m=l.match(/([+\-−–~—])?\s*[RAF][pP]\.?\s*([0-9OoIl|S.,\s]{3,})/),dir=null,val=0,raw='',pre='';
+  if(m){raw=m[2].trim();val=toNum(FIX(raw));pre=l.slice(0,m.index);if(m[1])dir=m[1]=='+'?'masuk':'keluar'}
+  else{const b=l.match(/([0-9][0-9.,]{3,})\s*(DB|CR|D|K)\b/);if(b){raw=b[1];val=toNum(b[1]);pre=l.slice(0,b.index);dir=/^(CR|K)$/.test(b[2])?'masuk':'keluar'}}
   if(!val||val<1000||val>100000000)return;
   const nx=lines[i+1]&&!AM.test(lines[i+1].text)?lines[i+1].text:'',pv=lines[i-1]&&!AM.test(lines[i-1].text)?lines[i-1].text:'';
-  const c=(pv+' '+l+' '+nx).toLowerCase();
-  if(!dir)dir=/diterima|terima dari|masuk|isi saldo|top ?up dari|refund|pengembalian|\bcr\b/.test(c)?'masuk':'keluar';
+  pre=pre.replace(/^[^A-Za-z0-9]*(\b[a-z]{1,2}\b\s+)?/,'').trim();
+  const ket=(pre.length>2?pre:pv).trim().slice(0,32);
   const G=/gagal|dibatalkan|batal|failed|ditolak/i;const gagal=G.test(l)||(nx.length<=15&&G.test(nx));
-  const ragu=(L.conf!=null&&L.conf<80)||FIX(raw)!=raw||!/^\d{1,3}([.,]\d{3})+([.,]\d{2})?$|^\d{4,}$/.test(raw.replace(/\s/g,''));
-  out.push({k:(pv||'').slice(0,30),m:val,arah:dir,gagal,ragu})});
+  const ragu=(L.conf!=null&&L.conf<75)||FIX(raw)!=raw||!/^\d{1,3}([.,]\d{3})+([.,]\d{2})?$|^\d{4,}$/.test(raw.replace(/\s/g,''));
+  out.push({k:ket,m:val,arah:dir,gagal,ragu,ctx:(ket+' '+l+' '+nx).toLowerCase()})});
+ // aturan tanda: kalau ada angka bertanda minus, yang tanpa tanda = masuk (gaya DANA/GoPay/OVO)
+ const adaMinus=out.some(t=>t.arah=='keluar'&&!/\b(db|d)\b/.test(t.ctx));
+ out.forEach(t=>{if(!t.arah){t.arah=adaMinus||/diterima|terima dari|isi saldo|top ?up dari|refund|pengembalian|cashback|\bcr\b/.test(t.ctx)?'masuk':'keluar'}});
  return out}
 let worker=null;
-async function getWorker(){if(worker)return worker;if(!window.Tesseract)throw new Error('Butuh internet buat pertama kali.');$('status').textContent='Menyiapkan... (pertama kali agak lama)';worker=await Tesseract.createWorker('ind+eng');return worker}
-function prep(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.max(1,Math.min(2.5,1600/img.width));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(img,0,0,c.width,c.height);c.toBlob(res,'image/png')};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+async function getWorker(){if(worker)return worker;if(!window.Tesseract)throw new Error('Butuh internet buat pertama kali.');$('status').textContent='Menyiapkan... (pertama kali agak lama)';worker=await Tesseract.createWorker('ind+eng');await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}
+function prep(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.max(1,Math.min(2.5,1600/img.width));const P=30,w=img.width*k,h=img.height*k;const c=document.createElement('canvas');c.width=w+P*2;c.height=h+P*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.filter='grayscale(1) contrast(1.4)';g.drawImage(img,P,P,w,h);c.toBlob(res,'image/png')};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 $('baca').onclick=async()=>{if(!imgs.length)return;$('baca').disabled=true;let n=0,got=0,ragu=0,all='';
  try{const w=await getWorker();
   for(const f of imgs){n++;$('status').textContent=`Membaca SS ${n} dari ${imgs.length}...`;
