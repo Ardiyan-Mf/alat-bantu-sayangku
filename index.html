@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alat bantu sayangku</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--mute:light-dark(#5d5d5d,#b3aaa4);--line:light-dark(#e2e2e2,#33292500);--line2:light-dark(#e4e4e4,#3a302b);--acc:#ff4a1c;--soft:light-dark(#fff1ec,#2a1710);--ok:light-dark(#0b7a3b,#5fd38c);--card:light-dark(#f6f6f6,#1d1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:22px 16px 18px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,6vw,48px)/1.05 "Sofia Sans Condensed",sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:70ch}
+main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:19px;margin:0 0 10px}
+section{margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border:2px solid var(--line2);background:var(--bg);color:var(--ink);border-radius:999px;font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
+select,input,textarea{font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line2);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:92px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.drop{border:2px dashed var(--acc);background:var(--soft);border-radius:14px;padding:18px;text-align:center;cursor:pointer}
+.drop b{display:block;font-size:17px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.thumbs img{height:90px;border-radius:8px;border:1px solid var(--line2)}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:700 16px "Instrument Sans",sans-serif;cursor:pointer}
+.btn.alt{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line2)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.note{color:var(--mute);font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:520px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{background:var(--card);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat strong{font:800 26px/1.1 "Sofia Sans Condensed",sans-serif}
+.bad strong{color:var(--acc)}.good strong{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line2)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td.k{color:var(--mute);font-size:14px;max-width:200px}
+tr.off td{opacity:.4;text-decoration:line-through}
+td input[type=checkbox]{width:22px;height:22px}
+td input.n{width:110px;text-align:right;padding:5px 6px}
+.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;min-width:36px;min-height:36px}
+.scroll{overflow-x:auto}
+details{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(max-width:600px){.tiers{grid-template-columns:minmax(0,1fr)}}
+.tiers textarea{font-size:14px;min-height:150px}
+#status{min-height:1.5em;font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border-radius:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Alat bantu sayangku</h1>
+<p>Masukkan SS riwayat atau ketik nominalnya. JUAL dihitung otomatis dari tabel admin, lalu tinggal salin dan tempel ke kolom MODAL di Excel.</p>
+</div></header>
+<main>
+<div>
+<section>
+<h2>1. Akun</h2>
+<div class="chips" id="akun"></div>
+<label for="jenis">Jenis admin</label>
+<select id="jenis">
+<option value="ew">E-wallet isi/tarik (MODAL + JUAL)</option>
+<option value="tf">TF bank (MODAL + JUAL)</option>
+<option value="tb">Tarik bank (NOMINAL + ADM)</option>
+<option value="tew">Tarik e-wallet (NOMINAL + ADM)</option>
+<option value="none">Tanpa admin (JUAL isi sendiri)</option>
+</select>
+</section>
+<section>
+<h2>2. SS riwayat</h2>
+<div class="drop" id="drop" tabindex="0" role="button"><b>Pilih atau seret screenshot</b><span class="note">Boleh banyak sekaligus. Bisa juga tempel SS pakai Ctrl+V.</span></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="thumbs" id="thumbs"></div>
+<label for="maks">Maksimal transaksi diambil per SS (dari paling atas)</label>
+<div class="row" style="margin-top:0"><input id="maks" type="number" inputmode="numeric" min="0" style="max-width:120px"><select id="mmode" style="max-width:240px" aria-label="Hitung per"><option value="ss">per SS</option><option value="all">total semua SS</option></select></div>
+<p class="note">Standar 5 per SS, urut dari atas ke bawah, SS diproses sesuai urutan dipilih. Isi 0 kalau mau ambil semua. Yang dihitung cuma transaksi keluar yang berhasil.</p>
+<div class="row"><button class="btn" id="baca" disabled>Baca SS</button><button class="btn ghost" id="hapusSS" hidden>Hapus SS</button></div>
+<div id="status" class="note" aria-live="polite"></div>
+<p class="note">SS dibaca langsung di HP ini, tidak dikirim ke mana-mana. Pertama kali agak lama karena mengunduh pembaca teks.</p>
+<details id="ocrbox" hidden><summary>Lihat teks yang terbaca</summary><pre id="ocrtxt" style="white-space:pre-wrap;font-size:13px"></pre></details>
+</section>
+<section>
+<h2>Atau ketik nominal</h2>
+<textarea id="ketik" placeholder="25 20 30 48 1.500.000 300rb"></textarea>
+<p class="note">Pisahkan dengan spasi atau baris baru. Angka di bawah 1.000 dianggap ribuan (25 = 25.000). "rb", "k", "jt" juga bisa.</p>
+<div class="row"><button class="btn alt" id="tambah">Tambah ke daftar</button></div>
+</section>
+<details><summary>Tabel admin (bisa diubah)</summary>
+<p class="note">Format tiap baris: mulai dari nominal = admin. Nominal di antara dua baris ikut baris yang di atasnya (misal e-wallet 2,5jt sampai 3jt ikut 12rb).</p>
+<div class="tiers">
+<div><label for="t_ew">E-wallet isi/tarik</label><textarea id="t_ew"></textarea></div>
+<div><label for="t_tb">Tarik bank</label><textarea id="t_tb"></textarea></div>
+<div><label for="t_tf">TF bank</label><textarea id="t_tf"></textarea></div>
+</div>
+<div class="row"><button class="btn ghost" id="reset">Kembalikan tabel awal</button></div>
+</details>
+</div>
+<div>
+<section>
+<h2 id="judul">3. Hasil</h2>
+<label for="target">Angka di atas kotak di Excel (SALDO dikurangi S.AKHIR)</label>
+<input id="target" inputmode="numeric" placeholder="contoh 2.429.000">
+<div class="stat" style="margin-top:12px">
+<div><span id="lm">Total MODAL</span><strong id="sm">0</strong></div>
+<div><span id="lj">Total JUAL</span><strong id="sj">0</strong></div>
+<div><span>Laba admin</span><strong id="sl">0</strong></div>
+<div id="boxs"><span>Selisih</span><strong id="ss">–</strong></div>
+</div>
+<div class="row" style="margin:0 0 12px"><button class="btn" id="salin">Salin untuk Excel</button><button class="btn ghost" id="salin1">Salin MODAL saja</button><button class="btn ghost" id="kosong">Kosongkan</button><button class="btn ghost" id="undo" hidden>Batal hapus</button></div>
+<p class="note" id="copied" aria-live="polite">Klik sel MODAL kosong pertama di Excel, lalu Ctrl+V. Dua kolom langsung terisi.</p>
+<div class="scroll" id="tbl"></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+const DEF={
+ew:"0 = 2000\n200000 = 3000\n500000 = 5000\n800000 = 8000\n1500000 = 12000\n3000000 = 15000\n5000000 = 20000",
+tb:"0 = 2000\n200000 = 3000\n500000 = 5000\n650000 = 8000\n1300000 = 12000\n2000000 = 15000\n6000000 = 20000",
+tf:"0 = 5000\n600000 = 8000\n1500000 = 12000\n2500000 = 15000\n6000000 = 20000"};
+const AK=[["DANA","ew"],["OVO","ew"],["GOPAY","ew"],["SHOPEEPAY","ew"],["BCA","tf"],["BRI","tf"],["SUPERBANK","tf"],["SEABANK","tf"],["GRAB","ew"],["Lainnya","ew"]];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>Math.round(n).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st=store.get('icx',{akun:"DANA",jenis:"ew",rows:[],target:""});
+let tiers=store.get('icx_t',{...DEF});
+let imgs=[],last=null;
+const save=()=>{store.set('icx',st);store.set('icx_t',tiers)};
+const parseT=t=>t.split(/\n/).map(l=>l.split('=').map(x=>+x.replace(/[^\d]/g,''))).filter(a=>a.length==2&&!isNaN(a[1])).sort((a,b)=>a[0]-b[0]);
+const adm=(j,x)=>{if(j=='none')return 0;const t=parseT(tiers[j=='tew'?'ew':j]);let a=t.length?t[0][1]:0;for(const[s,v]of t)if(x>=s)a=v;return a};
+const isTarik=()=>st.jenis=='tb'||st.jenis=='tew';
+function num(s){s=String(s).toLowerCase().trim();if(!s)return NaN;let m=1;
+ if(/jt$/.test(s)){m=1e6;s=s.replace(/jt$/,'')}else if(/(rb|k)$/.test(s)){m=1e3;s=s.replace(/(rb|k)$/,'')}
+ if(m>1){s=s.replace(',', '.');return Math.round(parseFloat(s)*m)}
+ const v=+s.replace(/[.,\s]/g,'');if(isNaN(v))return NaN;return v<1000?v*1000:v}
+function renderAkun(){$('akun').innerHTML=AK.map(([n])=>`<button type="button" data-a="${n}" aria-pressed="${st.akun==n}">${n}</button>`).join('');$('jenis').value=st.jenis}
+function render(){
+ const T=isTarik();
+ $('lm').textContent=T?'Total NOMINAL':'Total MODAL';$('lj').textContent=T?'Total ADM':'Total JUAL';
+ $('judul').textContent='3. Hasil '+st.akun;
+ const on=st.rows.filter(r=>r.on);
+ const sm=on.reduce((a,r)=>a+r.m,0),sa=on.reduce((a,r)=>a+r.a,0);
+ $('sm').textContent=fmt(sm);$('sj').textContent=fmt(T?sa:sm+sa);$('sl').textContent=fmt(sa);
+ const tg=num(st.target);const box=$('boxs');box.className='';
+ if(st.target&&!isNaN(tg)){const d=tg-sm;$('ss').textContent=d==0?'Pas':fmt(d);box.className=d==0?'good':'bad'}else $('ss').textContent='–';
+ if(!st.rows.length){$('tbl').innerHTML='<div class="empty">Belum ada transaksi. Baca SS atau ketik nominal di kiri.</div>';return}
+ $('tbl').innerHTML=`<table><thead><tr><th>Pakai</th><th>Keterangan</th><th>${T?'NOMINAL':'MODAL'}</th><th>ADM</th><th>${T?'':'JUAL'}</th><th></th></tr></thead><tbody>`+
+ st.rows.map((r,i)=>`<tr class="${r.on?'':'off'}"><td><input type="checkbox" data-on="${i}" ${r.on?'checked':''} aria-label="Pakai baris ${i+1}"></td><td class="k">${esc(r.k)}</td><td><input class="n" inputmode="numeric" data-m="${i}" value="${fmt(r.m)}" aria-label="Modal"></td><td><input class="n" inputmode="numeric" data-a="${i}" value="${fmt(r.a)}" aria-label="Admin"></td><td>${T?'':fmt(r.m+r.a)}</td><td><button class="x" data-x="${i}" aria-label="Hapus">×</button></td></tr>`).join('')+'</tbody></table>';
+}
+function addRows(list){
+ const seen=new Set(st.rows.map(r=>r.key).filter(Boolean));
+ for(const t of list){if(t.key&&seen.has(t.key))continue;if(t.key)seen.add(t.key);st.rows.push({k:t.k||'',m:t.m,a:adm(st.jenis,t.m),on:t.on!==false,key:t.key||null,auto:true})}
+ save();render()}
+function recalc(){st.rows.forEach(r=>{if(r.auto)r.a=adm(st.jenis,r.m)});save();render()}
+renderAkun();
+['ew','tb','tf'].forEach(k=>{$('t_'+k).value=tiers[k];$('t_'+k).addEventListener('input',e=>{tiers[k]=e.target.value;recalc()})});
+$('reset').onclick=()=>{tiers={...DEF};['ew','tb','tf'].forEach(k=>$('t_'+k).value=tiers[k]);recalc()};
+$('target').value=st.target;
+if(st.maks==null)st.maks=5;$('maks').value=st.maks;$('mmode').value=st.mmode||'ss';$('mmode').addEventListener('change',e=>{st.mmode=e.target.value;save()});$('maks').addEventListener('input',e=>{st.maks=Math.max(0,parseInt(e.target.value)||0);save()});
+$('target').addEventListener('input',e=>{st.target=e.target.value;save();render()});
+$('akun').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.akun=b.dataset.a;const d=AK.find(a=>a[0]==st.akun);if(d)st.jenis=d[1];renderAkun();recalc()});
+$('jenis').addEventListener('change',e=>{st.jenis=e.target.value;recalc()});
+$('tambah').onclick=()=>{const parts=$('ketik').value.split(/[\s;]+/).map(num).filter(v=>v>0);if(!parts.length)return;addRows(parts.map(m=>({m,k:'ketik'})));$('ketik').value=''};
+$('ketik').addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('tambah').click()}});
+$('tbl').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.on!=null)st.rows[+d.on].on=t.checked;
+ if(d.m!=null){const v=num(t.value);if(v>0){const r=st.rows[+d.m];r.m=v;if(r.auto)r.a=adm(st.jenis,v)}}
+ if(d.a!=null){const v=+t.value.replace(/[^\d]/g,'');const r=st.rows[+d.a];r.a=v;r.auto=false}
+ save();render()});
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;last=st.rows.slice();st.rows.splice(+b.dataset.x,1);$('undo').hidden=false;save();render()});
+$('undo').onclick=()=>{if(last){st.rows=last;last=null;$('undo').hidden=true;save();render()}};
+$('kosong').onclick=()=>{last=st.rows.slice();st.rows=[];st.target='';$('target').value='';$('undo').hidden=false;save();render()};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$('copied').textContent=msg}catch(e){$('copied').textContent='Gagal menyalin otomatis. Blok tabel lalu Ctrl+C.'}}
+$('salin').onclick=()=>{const T=isTarik();const on=st.rows.filter(r=>r.on);if(!on.length)return;copy(on.map(r=>r.m+'\t'+(T?r.a:r.m+r.a)).join('\n'),`${on.length} baris tersalin. Klik sel ${T?'NOMINAL':'MODAL'} kosong pertama di Excel, lalu Ctrl+V.`)};
+$('salin1').onclick=()=>{const on=st.rows.filter(r=>r.on);if(!on.length)return;copy(on.map(r=>r.m).join('\n'),`${on.length} nominal tersalin.`)};
+// screenshots
+function addFiles(fs){for(const f of fs)if(f.type.startsWith('image/'))imgs.push(f);
+ $('thumbs').innerHTML='';imgs.forEach(f=>{const i=document.createElement('img');i.src=URL.createObjectURL(f);i.alt='SS';$('thumbs').appendChild(i)});
+ $('baca').disabled=!imgs.length;$('hapusSS').hidden=!imgs.length}
+$('drop').onclick=()=>$('file').click();
+$('drop').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('file').click()}});
+$('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+['dragover','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();if(ev=='drop')addFiles(e.dataTransfer.files)}));
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length&&!(e.target.matches&&e.target.matches('textarea,input')))addFiles(fs)});
+$('hapusSS').onclick=()=>{imgs=[];addFiles([])};
+const CLEAN=t=>t.replace(/[Oo]/g,'0').replace(/[lI|]/g,'1').replace(/S(?=\d)/g,'5');
+function toNum(raw){let x=raw.replace(/\s/g,'');x=x.replace(/[.,]\d{2}$/,'');x=x.replace(/[.,]/g,'');const v=parseInt(x,10);return isNaN(v)?0:v}
+function parseOCR(text){const lines=text.split(/\n/).map(l=>l.trim()).filter(Boolean);const out=[];
+ lines.forEach((l,i)=>{const low=l.toLowerCase();
+  if(/saldo|total saldo|limit|poin|points|cashback tersedia/.test(low)&&!/[-−–+]\s*rp/i.test(l))return;
+  let m=l.match(/([+\-−–~])?\s*rp\.?\s*([0-9OoIl|S.,\s]{3,})/i),dir=null,val=0;
+  if(m){val=toNum(CLEAN(m[2]));if(m[1])dir=m[1]=='+'?'masuk':'keluar'}
+  else{const b=l.match(/([0-9][0-9.,]{3,})\s*(DB|CR|D|K)\b/);if(b){val=toNum(b[1]);dir=/^(CR|K)$/.test(b[2])?'masuk':'keluar'}}
+  if(!val||val<1000||val>100000000)return;
+  const AM=/rp\.?\s*\d|\d[\d.,]{3,}\s*(DB|CR)\b/i;const nx=lines[i+1]&&!AM.test(lines[i+1])?lines[i+1]:'';const pv=lines[i-1]&&!AM.test(lines[i-1])?lines[i-1]:'';const ctx=pv+' '+l+' '+nx;const c=ctx.toLowerCase();
+  if(!dir){if(/diterima|terima dari|masuk|isi saldo|top ?up dari|refund|pengembalian|\bcr\b/.test(c))dir='masuk';else dir='keluar'}
+  const G=/gagal|dibatalkan|batal|failed|ditolak/i;const gagal=G.test(l)||(nx.length<=15&&G.test(nx));
+  const ket=(lines[i-1]&&!/rp/i.test(lines[i-1])?lines[i-1]:l.replace(m?m[0]:'','')).slice(0,40);
+  out.push({ket,nominal:val,arah:dir,gagal})});
+ return out}
+let worker=null;
+async function getWorker(){if(worker)return worker;$('status').textContent='Menyiapkan pembaca teks (sekali saja)...';worker=await Tesseract.createWorker('ind+eng');return worker}
+function prep(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.max(1,Math.min(2.5,1600/img.width));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(img,0,0,c.width,c.height);c.toBlob(res,'image/png')};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+$('baca').onclick=async()=>{if(!imgs.length)return;$('baca').disabled=true;let n=0,got=0,all='';
+ try{const w=await getWorker();
+  for(const f of imgs){if(+st.maks>0&&st.mmode=='all'&&got>=+st.maks)break;n++;$('status').textContent=`Membaca SS ${n} dari ${imgs.length}...`;
+   const {data}=await w.recognize(await prep(f));all+=`--- SS ${n} ---\n${data.text}\n`;
+   let list=parseOCR(data.text);
+   let N=+st.maks||0;if(N>0&&st.mmode=='all')N=Math.max(0,N-got);
+   if(+st.maks>0)list=list.filter(t=>t.arah!='masuk'&&!t.gagal).slice(0,N);
+   addRows(list.map(t=>({m:t.nominal,k:t.ket+(t.arah=='masuk'?' (masuk)':'')+(t.gagal?' (gagal)':''),on:t.arah!='masuk'&&!t.gagal})));
+   got+=list.length}
+  $('ocrtxt').textContent=all;$('ocrbox').hidden=false;
+  $('status').textContent=`Selesai: ${got} transaksi dimasukkan. Cocokkan dulu angkanya sama SS sebelum disalin.`;imgs=[];addFiles([])}
+ catch(e){$('status').textContent='Gagal membaca SS: '+(e&&e.message||e||'coba lagi');$('baca').disabled=false}};
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
