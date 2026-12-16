@@ -78,10 +78,22 @@ ol{padding-left:20px;margin:8px 0}
 .hari h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .hari .sum{color:var(--mute);font-size:14px}
 .hari .row .btn{min-height:40px;font-size:14px}
+header>div{position:relative}
+.menu{position:absolute;right:0;top:0;width:46px;height:46px;border:0;border-radius:50%;background:transparent;color:var(--on);font-size:28px;line-height:1;cursor:pointer}
+.menu:hover{background:rgba(255,255,255,.15)}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.dim.open{opacity:1;pointer-events:auto}
+.side{position:fixed;top:0;right:0;height:100%;width:min(86vw,380px);background:var(--bg);box-shadow:-8px 0 30px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .3s ease;z-index:21;display:flex;flex-direction:column;padding:16px;gap:12px;overflow-y:auto}
+.side.open{transform:none}
+.side .top{display:flex;justify-content:space-between;align-items:center}
+.side .top b{font:800 24px "Sofia Sans Condensed",sans-serif}
+.foto{width:100%;aspect-ratio:3/4;border-radius:18px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+@media(prefers-reduced-motion:reduce){.side,.dim{transition:none}}
 </style>
 </head>
 <body>
 <header><div>
+<button class="menu" id="menu" aria-label="Menu">⋮</button>
 <h1>Alat bantu sayangku</h1>
 <p>Foto riwayat, cek angkanya, lalu tempel ke Excel.</p>
 </div></header>
@@ -166,6 +178,15 @@ ol{padding-left:20px;margin:8px 0}
 <div id="riw" style="margin-top:14px"></div>
 </div>
 </main>
+<div class="dim" id="dim"></div>
+<aside class="side" id="side" aria-hidden="true">
+<div class="top"><b>Semangat sayang 💕</b><button class="x" id="tutup" aria-label="Tutup">×</button></div>
+<div class="foto" id="foto">Belum ada foto.<br>Tekan Pilih foto.</div>
+<button class="btn" id="pilihFoto">Pilih foto</button>
+<button class="btn ghost" id="hapusFoto" hidden>Hapus foto</button>
+<input type="file" id="fileFoto" accept="image/*" hidden>
+<p class="note">Foto cuma disimpan di HP ini.</p>
+</aside>
 <div class="toast" id="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
@@ -306,6 +327,17 @@ $('baca').onclick=async()=>{if(!imgs.length)return;$('baca').disabled=true;let n
   $('rekap').innerHTML=rek.map(x=>`<li>${esc(x)}</li>`).join('');
   $('status').textContent=ragu?`${got} transaksi masuk. ${ragu} angka merah, cocokkan sama SS.`:`${got} transaksi masuk. Tetap cocokkan sama SS ya.`;imgs=[];addFiles([])}
  catch(e){$('status').textContent='Gagal baca SS. '+(e&&e.message||'');$('baca').disabled=false}};
+// menu foto
+function buka(o){$('side').classList.toggle('open',o);$('dim').classList.toggle('open',o);$('side').setAttribute('aria-hidden',!o)}
+$('menu').onclick=()=>buka(true);$('tutup').onclick=()=>buka(false);$('dim').onclick=()=>buka(false);
+document.addEventListener('keydown',e=>{if(e.key=='Escape')buka(false)});
+function tampilFoto(){let f=null;try{f=localStorage.getItem('icx_foto')}catch(e){}const el=$('foto');
+ if(f){el.style.backgroundImage=`url("${f}")`;el.textContent=''}else{el.style.backgroundImage='';el.innerHTML='Belum ada foto.<br>Tekan Pilih foto.'}$('hapusFoto').hidden=!f}
+$('pilihFoto').onclick=()=>$('fileFoto').click();
+$('fileFoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ try{localStorage.setItem('icx_foto',c.toDataURL('image/jpeg',.85));tampilFoto()}catch(_){toast('Foto terlalu besar.')}};img.src=URL.createObjectURL(f)});
+$('hapusFoto').onclick=()=>{try{localStorage.removeItem('icx_foto')}catch(e){}tampilFoto()};
+tampilFoto();
 render();
 }
 </script>
